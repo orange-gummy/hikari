@@ -296,7 +296,7 @@ function renderUnlock(){const ks=SKILLS.filter(k=>k.glow);if(S.chal!==unlockChal
   const go=document.getElementById('chGo');if(go)go.onclick=()=>confirmBox('チャレンジ「'+ch.name+'」段'+nx,'今の周回をやめて、遠い宙域から出直す。縛りは「'+ch.rule[ri]+(CHAL_EXTRA[nx]?'。'+CHAL_EXTRA[nx]:'')+'」。'+ch.gtext[ri]+'と、'+(nx===1?k.name+'が灯る。':'星「'+k.name+'」が強くなる。')+(S.voy?'航海は預けておき、越えるかやめると戻る。':'距離・年月・歪み・スキルはなくなり、記憶は得られない。'),()=>{if(document.getElementById('title').classList.contains('on'))document.getElementById('tBack').onclick();if(startChallenge(k.id)){applyLoadedVisuals();curTab='drive';renderPanel(true);paintGoal();save();startRestart();}});
   const q=document.getElementById('chQuit');if(q)q.onclick=()=>confirmBox('チャレンジをやめる',S.voyStash?'縛りがなくなり、預けていた航海に戻る。この段は越えたことにならない。':'縛りがなくなり、今の周回をそのまま続ける。この段は越えたことにならない。',()=>{quitChallenge();pbody.dataset.k='';renderPanel(true);});}
 /* 航路図（2026-11-17）：通ってきた宙域は光の線と星系の記号で残り、いまの宙域が明るく、次の宙域の候補が枝分かれする。先は目的地まで点で続く */
-function routeMap(W){const R=S.route;if(!R)return '';const H=140,n=R.n,TOT=voyDoublings(DEST[DEST.length-1].ly),k0=Math.max(0,n-4),k1=Math.min(TOT,k0+11),step=(W-36)/(k1-k0),X=k=>18+(k-k0)*step,Y=k=>74+Math.sin(k*1.3)*12,ink=a=>'rgba(236,238,242,'+a+')',col=id=>{const o=FORKS.find(x=>x.id===id);return o?'rgb('+o.col.join(',')+')':ink(.6);};
+function routeMap(W){const R=S.route;if(!R)return '';const H=140,n=R.n,TOT=voyDoublings(DEST[DEST.length-1].ly),k0=Math.max(0,n-4),k1=n+1>=TOT?k0+11:Math.min(TOT,k0+11),step=(W-36)/(k1-k0),X=k=>18+(k-k0)*step,Y=k=>74+Math.sin(k*1.3)*12,ink=a=>'rgba(236,238,242,'+a+')',col=id=>{const o=FORKS.find(x=>x.id===id);return o?'rgb('+o.col.join(',')+')':ink(.6);};
   let v='<svg class="rMap" width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="航路図">';
   // 先の宙域：点で目的地まで
   for(let k=n+2;k<=k1;k++){if(k-1>=k0)v+='<line x1="'+X(k-1).toFixed(1)+'" y1="'+Y(k-1).toFixed(1)+'" x2="'+X(k).toFixed(1)+'" y2="'+Y(k).toFixed(1)+'" stroke="'+ink(.12)+'" stroke-width=".8" stroke-dasharray="2 4"/><circle cx="'+X(k).toFixed(1)+'" cy="'+Y(k).toFixed(1)+'" r="1.4" fill="'+ink(.3)+'"/>';}
@@ -308,10 +308,10 @@ function routeMap(W){const R=S.route;if(!R)return '';const H=140,n=R.n,TOT=voyDo
   // いまの宙域
   const cx0=X(n),cy0=Y(n);v+='<circle class="rNow" cx="'+cx0.toFixed(1)+'" cy="'+cy0.toFixed(1)+'" r="9" fill="none" stroke="rgba(255,226,190,.8)" stroke-width=".8"/>'+(R.cur?'<g transform="translate('+cx0.toFixed(1)+' '+cy0.toFixed(1)+')">'+routeSym(R.cur,col(R.cur),0.8)+'</g>':'<circle cx="'+cx0.toFixed(1)+'" cy="'+cy0.toFixed(1)+'" r="2.4" fill="#fff4e6"/>');
   // 次の宙域の候補
-  if(n<TOT){const go=routeAuto(),m=R.opts.length,nx=X(n+1);R.opts.forEach((id,i)=>{const y=Y(n+1)+(m===1?0:(i-(m-1)/2)*30),on=id===go,c=col(id);
+  if(R.opts&&R.opts.length){const go=routeAuto(),m=R.opts.length,nx=X(n+1);R.opts.forEach((id,i)=>{const y=Y(n+1)+(m===1?0:(i-(m-1)/2)*30),on=id===go,c=col(id);
     v+='<g class="rOpt'+(on?' on':'')+'" data-rt="'+id+'" style="cursor:pointer"><rect x="'+(nx-16).toFixed(1)+'" y="'+(y-14).toFixed(1)+'" width="32" height="28" fill="transparent"/><path d="M'+(cx0+9).toFixed(1)+' '+cy0.toFixed(1)+'C'+(cx0+step*0.5).toFixed(1)+' '+cy0.toFixed(1)+' '+(nx-step*0.5).toFixed(1)+' '+y.toFixed(1)+' '+(nx-9).toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+c+'" stroke-opacity="'+(on?.85:.35)+'" stroke-width="1"'+(on?'':' stroke-dasharray="3 3"')+'/>'+
       '<g transform="translate('+nx.toFixed(1)+' '+y.toFixed(1)+')" class="'+(on?'rPick':'')+'">'+routeSym(id,c,on?1:0.85)+'</g></g>';});}
-  v+='<text x="'+(W-18)+'" y="'+(H-6)+'" text-anchor="end" font-size="9" letter-spacing="1" fill="'+ink(.4)+'" font-family="Michroma,Jura,sans-serif">SECTOR '+n+' / '+TOT+'</text></svg>';
+  v+='<text x="'+(W-18)+'" y="'+(H-6)+'" text-anchor="end" font-size="9" letter-spacing="1" fill="'+ink(.4)+'" font-family="Michroma,Jura,sans-serif">SECTOR '+(n>TOT?n+'　果ての先 +'+(n-TOT):n+' / '+TOT)+'</text></svg>';
   // 説明：いまの宙域と、次の候補（押して選ぶ）
   const go=routeAuto();v+='<div class="rNowT">'+(R.cur?'いまの宙域　<b>'+FORKS.find(x=>x.id===R.cur).name+'</b>　'+forkText(R.cur):'故郷を出たところ')+'</div>';
   if(n<TOT){v+='<div class="note" style="margin:6px 0 2px">次の宙域（'+lyText(1e4*Math.pow(2,n))+' 光年から）</div>';

@@ -359,7 +359,7 @@ body.forkOn #sub{opacity:0!important;transition:opacity .4s}
 #tabs #tr2 button[aria-selected="true"]{color:#fff}
 #tabs #tr2 button[aria-selected="true"]::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,rgba(255,214,170,0),rgba(255,214,170,.95),rgba(255,214,170,0));box-shadow:0 0 6px rgba(255,200,140,.8)}
 #tabs #tr2 button.hint{color:#ffd6aa;border:0;box-shadow:none}
-#tabs #tr2 button.hint::after{content:"";position:absolute;left:30%;right:30%;bottom:0;height:1px;background:rgba(255,200,140,.6)}
+/* 目標が指す層は文字の色だけ。上の直線は出さない（2026-11-29、「上の直線にいらない」） */
 #tabs #tr2{border-bottom:0.5px solid rgba(255,255,255,.08);padding-bottom:0;margin-bottom:8px}
 #tabs #tr2.many button{letter-spacing:.06em;padding:4px 4px 7px}
 #tabs #tr1 button{font-size:10.5px;letter-spacing:.1em;color:rgba(236,238,242,.5);padding:12px 6px 6px}
@@ -373,7 +373,7 @@ body.forkOn #sub{opacity:0!important;transition:opacity .4s}
 #tabs #tr1 button[aria-selected="true"].hint{color:#ffd6aa}
 #tabs #tr1 button[aria-selected="true"].hint::before{background:#ffc890;box-shadow:0 0 8px 2px rgba(255,200,140,.75)}
 #tabs #tr2 button[aria-selected="true"].hint{color:#ffd6aa}
-#tabs #tr2 button[aria-selected="true"].hint::after{left:18%;right:18%;background:linear-gradient(90deg,rgba(255,200,140,0),rgba(255,200,140,.95),rgba(255,200,140,0))}
+
 /* iPhone の Chrome・Safari で、ツールバーの分だけ画面がはみ出してスクロールできてしまうのを防ぐ（2026-11-06）。
    画面全体を固定し、高さは実際に見えている高さ（dvh）に合わせる */
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -385,7 +385,7 @@ html,body,#app,#cv{height:var(--appH,100%)}   /* 高さは JS（scene.js fitVP�
 @media not ((min-width:860px) and (min-aspect-ratio:1/1)){
   #tabs #tr2{order:1;border-bottom:0;margin-bottom:0;padding-bottom:0;border-top:0.5px solid rgba(255,255,255,.08);margin-top:6px;padding-top:2px}
   #tabs #tr2 button{padding:7px 8px 6px}
-  #tabs #tr2 button[aria-selected="true"]::after,#tabs #tr2 button.hint::after{bottom:auto;top:0}
+  #tabs #tr2 button[aria-selected="true"]::after{bottom:auto;top:0}
 }
 /* 残光の強化の小窓（再出発と航路の引き直しの合間に開く） */
 #glowOv{position:fixed;inset:0;z-index:11;background:#04050C;display:none;overflow:hidden}
