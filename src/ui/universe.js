@@ -184,7 +184,7 @@ function showBeyondEnd(){if(endOpen)return;endOpen=true;S.flags.beyondSeen=1;sav
    紺黒に、窓いっぱいの 3D の星（約900、4割に記憶の色）と淡い星雲のもや（9つ）が、渦と同じ傾き・軸でゆっくり回る（手前は大きく明るく、奥は小さく暗く）。
    真ん中に光の渦：長く光を残した筋が内ほど速く回り、色は中心から 金→桃→紫→青、外側ほど赤く染まって消える（宇宙の果て＝はじまりの赤。枠の線は引かない）。
    航路は中心から外へ巻く一本の明るい線、先が船。真ん中に AXIOM・公理・果てまで ○%／畳むと +○・UNIVERSE ○ */
-const uvEl=document.createElement('div');uvEl.id='uniView';uvEl.setAttribute('aria-hidden','true');uvEl.innerHTML='<canvas></canvas><div class="uvTx"><div class="a">AXIOM</div><div class="n"></div><div class="s"></div><div class="u"></div></div>';frameEl.appendChild(uvEl);
+const uvEl=document.createElement('div');uvEl.id='uniView';uvEl.setAttribute('aria-hidden','true');uvEl.innerHTML='<canvas></canvas><div class="uvTx"><div class="a"></div><div class="n"></div><div class="s"></div><div class="u"></div></div>';frameEl.appendChild(uvEl);
 const uvCv=uvEl.querySelector('canvas'),uvX=uvCv.getContext('2d');let uvRun=false,uvT0=0,uvLast=0,uvTxt='';
 // 指でなぞると宇宙が回る（離すと惰性でゆっくり止まり、ふだんの回転に戻る）。ちょんと触れたところには光の波紋（2026-11-26）。窓のタップの生産は今までどおり
 let uvRot=0,uvVel=0,uvDrag=null;const uvRip=[];
@@ -206,8 +206,8 @@ function paintUniView(){const on=uniViewOn();document.getElementById('app').clas
   if(on&&!uvRun){uvRun=true;uvT0=uvT0||performance.now();uvLast=0;uvFrame(performance.now());}   // すぐ1枚描く（前の絵が一瞬見えないように）
   if(!on)return;const edge=edgeLy(),d=Math.max(1e4,S.vdist||1e4,S.ubest||0),past=d>=edge,   // 文字はこの宇宙でいちばん遠く（S.ubest）で。引き直したあとの航海の距離ではない（2026-11-27）
   nb=past?Math.log2(d/edge):0,t=Math.min(1,Math.log(d/1e4)/Math.log(edge/1e4));
-  const tx=[fmt(S.U),past?('畳むと +'+uGain()+'　·　次の +1 まで '+Math.floor((nb%1)*100)+'%'):('宇宙の果てまで '+Math.floor(Math.min(0.999,t)*100)+'%'),'UNIVERSE '+roman(S.uni+1)];
-  const k=tx.join('|');if(k!==uvTxt){uvTxt=k;const e=uvEl.querySelectorAll('.uvTx .n,.uvTx .s,.uvTx .u');tx.forEach((v,i)=>e[i].textContent=v);}}
+  const fo=past&&uGain()>0,tx=[fo?'FOLD':'EDGE',fo?'+'+uGain():Math.floor(Math.min(0.999,t)*100)+'%',fo?'畳むと得る公理　·　次の +1 まで '+Math.floor((nb%1)*100)+'%':'宇宙の果てまで','UNIVERSE '+roman(S.uni+1)];   /* 2026-11-29：持っている公理（ほとんど0）をやめ、果てまでの割合／畳むと得る公理を大きく */
+  const k=tx.join('|');if(k!==uvTxt){uvTxt=k;const e=uvEl.querySelectorAll('.uvTx .a,.uvTx .n,.uvTx .s,.uvTx .u');tx.forEach((v,i)=>e[i].textContent=v);}}
 function uvFrame(now){if(!document.getElementById('app').classList.contains('uvOn')||document.hidden){uvRun=false;return;}requestAnimationFrame(uvFrame);
   if(now-uvLast<(fxLow?1000:33))return;uvLast=now;   // 30コマ/秒（動きを減らす設定では止めて1秒に1回）
   const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(FR.w*dpr),H=Math.round(FR.h*dpr);if(!W||!H)return;if(uvCv.width!==W||uvCv.height!==H){uvCv.width=W;uvCv.height=H;}
