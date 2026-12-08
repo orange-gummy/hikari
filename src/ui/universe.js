@@ -198,10 +198,11 @@ const UV=(()=>{let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const COLS=[[255,170,110],[150,230,140],[255,160,200],[255,230,120],[120,170,255],[245,245,255],[190,190,200]];
   const GRAD=[[0,[255,226,170]],[0.35,[255,170,190]],[0.6,[200,150,255]],[0.85,[120,170,255]],[1.0,[255,130,140]],[1.2,[255,110,120]]];
   const gcol=v=>{for(let i=1;i<GRAD.length;i++)if(v<=GRAD[i][0]){const [a0,c0]=GRAD[i-1],[a1,c1]=GRAD[i],k=(v-a0)/(a1-a0);return c0.map((q,j)=>Math.round(q+(c1[j]-q)*k));}return GRAD[GRAD.length-1][1];};
-  const ST=[];for(let i=0;i<220;i++){const rr=0.12+Math.pow(r(),0.8)*1.0,c=r()<0.18?[255,246,230]:r()<0.2?COLS[Math.floor(r()*7)]:gcol(rr);ST.push({r:rr,a:r()*6.283,len:0.25+r()*0.9,w:0.5+r()*1.3,al:(0.08+r()*0.26)*(rr>0.9?Math.max(0.15,1-(rr-0.9)*3):1),c:c.join(',')});}
+  const ST=[];for(let i=0;i<220;i++){const rr=0.12+Math.pow(r(),0.8)*1.0,c=r()<0.18?[255,246,230]:r()<0.2?COLS[Math.floor(r()*7)]:gcol(rr);ST.push({r:rr,a:r()*6.283,len:0.25+r()*0.9,w:0.5+r()*1.3,al:(0.08+r()*0.26)*(rr>0.9?Math.max(0.15,1-(rr-0.9)*3):1),c:c.join(','),h:(r()+r()-1)*0.13*(1.2-rr*0.85)});}
+  const BU=[];for(let i=0;i<700;i++){const u=r()*2-1,an=r()*6.283,q=Math.sqrt(1-u*u),rr=Math.pow(r(),1.4)*0.32;BU.push({x:Math.cos(an)*q*rr,y:u*rr*0.7,z:Math.sin(an)*q*rr,s:0.4+r()*1.1,c:(r()<0.7?[255,232,200]:[255,206,190]).join(','),ph:r()*6.283});}
   const BG=[];for(let i=0;i<900;i++){const u=r()*2-1,an=r()*6.283,q=Math.sqrt(1-u*u),rr=0.35+Math.pow(r(),0.7)*1.9;BG.push({x:Math.cos(an)*q*rr,y:u*rr,z:Math.sin(an)*q*rr,s:0.5+r()*1.1,ph:r()*6.283,c:(r()<0.6?[236,238,242]:COLS[Math.floor(r()*7)]).join(',')});}
   const NC=[[255,150,190],[170,140,255],[110,180,255],[255,200,140],[140,230,200],[255,120,120]];const NB=[];for(let i=0;i<9;i++){const an=r()*6.283,rr=0.5+r()*1.0;NB.push({x:Math.cos(an)*rr,y:(r()-.5)*0.7,z:Math.sin(an)*rr,s:0.35+r()*0.45,c:NC[i%NC.length].join(',')});}
-  return {ST,BG,NB};})();
+  return {ST,BG,NB,BU};})();
 function uniViewOn(){return curLayer==='universe'&&S.voy&&!S.chal&&(!FOLD||FOLD.uv)&&!climax&&!LIGHTFX&&!document.getElementById('app').classList.contains('vrOn');}
 function paintUniView(){const on=uniViewOn();document.getElementById('app').classList.toggle('uvOn',on);
   if(on&&!uvRun){uvRun=true;uvT0=uvT0||performance.now();uvLast=0;uvFrame(performance.now());}   // すぐ1枚描く（前の絵が一瞬見えないように）
@@ -221,12 +222,19 @@ function uvFrame(now){if(!document.getElementById('app').classList.contains('uvO
   for(const n of UV.NB){const q=P3(n.x,n.y,n.z);if(q[2]<=0)continue;const rr=n.s*R*q[2]*1.3,g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);g.addColorStop(0,'rgba('+n.c+',.24)');g.addColorStop(0.5,'rgba('+n.c+',.08)');g.addColorStop(1,'rgba('+n.c+',0)');x.fillStyle=g;x.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2);}
   for(const p of UV.BG){const q=P3(p.x,p.y,p.z);if(q[2]<=0)continue;const dep=Math.max(0,Math.min(1,(2.2-q[3])/4)),a=(0.18+0.62*dep)*(0.7+0.3*Math.sin(t*0.8+p.ph)),z=p.s*q[2]*1.5*dpr;x.fillStyle='rgba('+p.c+','+a.toFixed(3)+')';if(z<1.6)x.fillRect(q[0]-z/2,q[1]-z/2,z,z);else{x.beginPath();x.arc(q[0],q[1],z/2,0,6.283);x.fill();}}
   const g0=x.createRadialGradient(cx,cy,0,cx,cy,R*0.5);g0.addColorStop(0,'rgba(255,236,214,.2)');g0.addColorStop(1,'rgba(255,236,214,0)');x.fillStyle=g0;x.fillRect(cx-R*0.5,cy-R*0.5,R,R);
-  x.lineCap='round';for(const s of UV.ST){const r=R*s.r,sp=0.15/Math.sqrt(s.r),a0=s.a+t*sp+uvRot,n=12;x.lineWidth=s.w*dpr;
-    for(let k=0;k<n;k++){const a=a0-s.len*k/n,a2=a0-s.len*(k+1)/n,r1=r*(1+0.06*(a0-a)),r2=r*(1+0.06*(a0-a2));x.strokeStyle='rgba('+s.c+','+(s.al*(1-k/n)).toFixed(3)+')';x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1*E);x.lineTo(cx+Math.cos(a2)*r2,cy+Math.sin(a2)*r2*E);x.stroke();}}
+  const M3=window.UV3D==null?0:window.UV3D,D3=(px,py,pz)=>{const sy=py*CT+pz*SN,dz=pz*CT-py*SN,f=3/(3+dz);return [cx+px*R*f,cy+sy*R*f,f,dz];};
+  const bulge=()=>{if(!M3)return;const gr=R*0.3,gB=x.createRadialGradient(cx,cy,0,cx,cy,gr);gB.addColorStop(0,'rgba(255,230,200,.32)');gB.addColorStop(0.45,'rgba(255,214,180,.12)');gB.addColorStop(1,'rgba(255,214,180,0)');x.fillStyle=gB;x.save();x.translate(cx,cy);x.scale(1,0.55+0.45*SN);x.translate(-cx,-cy);x.fillRect(cx-gr,cy-gr,gr*2,gr*2);x.restore();for(const b of UV.BU){const ca=Math.cos(rot*1.4),sa=Math.sin(rot*1.4),q=D3(b.x*ca-b.z*sa,b.y,b.x*sa+b.z*ca),a=(0.35+0.55*Math.max(0,Math.min(1,(q[2]-0.85)/0.3)))*(0.75+0.25*Math.sin(t*1.1+b.ph)),z=b.s*q[2]*dpr;x.fillStyle='rgba('+b.c+','+a.toFixed(3)+')';if(z<1.6)x.fillRect(q[0]-z/2,q[1]-z/2,z,z);else{x.beginPath();x.arc(q[0],q[1],z/2,0,6.283);x.fill();}}};
+  const streaks=pass=>{x.lineCap='round';for(const s of UV.ST){const r=R*s.r,sp=0.15/Math.sqrt(s.r),a0=s.a+t*sp+uvRot,n=12;x.lineWidth=s.w*dpr;
+    for(let k=0;k<n;k++){const a=a0-s.len*k/n,a2=a0-s.len*(k+1)/n,r1=r*(1+0.06*(a0-a)),r2=r*(1+0.06*(a0-a2));let al=s.al*(1-k/n),p0,p1;
+      if(!M3){p0=[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1*E];p1=[cx+Math.cos(a2)*r2,cy+Math.sin(a2)*r2*E];}
+      else{const w=M3>=3?Math.sin(a*2+0.6)*0.16*s.r*s.r:0,h=s.h+w,q0=D3(Math.cos(a)*r1/R,h,Math.sin(a)*r1/R),q1=D3(Math.cos(a2)*r2/R,h,Math.sin(a2)*r2/R);p0=q0;p1=q1;
+        if(M3>=2){const far=q0[3]>0;if(pass!==(far?0:1))continue;const dk=Math.max(0,Math.min(1,(q0[2]-0.78)/0.42));al*=0.3+1.0*dk;x.lineWidth=s.w*dpr*(0.6+0.8*dk);}}
+      x.strokeStyle='rgba('+s.c+','+al.toFixed(3)+')';x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}}};
+  if(M3>=2){streaks(0);bulge();streaks(1);}else{streaks(1);bulge();}
   // 航路：中心から外へ巻く線、先が船（果ての先でも渦の外縁までに収める）
   const edge=edgeLy(),d=Math.max(1e4,S.vdist||1e4),past=d>=edge,nb=past?Math.log2(d/edge):0,uu=past?Math.min(1.12,1+nb*0.012):Math.min(1,Math.log(d/1e4)/Math.log(edge/1e4));
   const GC=[[0,[255,226,170]],[0.35,[255,170,190]],[0.6,[200,150,255]],[0.85,[120,170,255]],[1.0,[255,130,140]],[1.2,[255,110,120]]],gc=v=>{for(let k=1;k<GC.length;k++)if(v<=GC[k][0]){const [a0,c0]=GC[k-1],[a1,c1]=GC[k],f=(v-a0)/(a1-a0);return c0.map((q,j)=>Math.round(q+(c1[j]-q)*f)).join(',');}return '255,110,120';};
-  const rp=u=>R*(0.05+0.95*u),ap=u=>-1+u*4.2+t*0.035+uvRot,PT=u=>[cx+Math.cos(ap(u))*rp(u),cy+Math.sin(ap(u))*rp(u)*E];
+  const rp=u=>R*(0.05+0.95*u),ap=u=>-1+u*4.2+t*0.035+uvRot,PT=u=>M3?D3(Math.cos(ap(u))*rp(u)/R,0,Math.sin(ap(u))*rp(u)/R):[cx+Math.cos(ap(u))*rp(u),cy+Math.sin(ap(u))*rp(u)*E];
   x.lineWidth=1.6*dpr;for(let i=0;i<80;i++){const u0=uu*i/80,u1=uu*(i+1)/80,p0=PT(u0),p1=PT(u1);x.strokeStyle='rgba('+gc(u0)+','+(0.35+0.55*i/80).toFixed(3)+')';x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke();}   // 航路：通ってきた場所の色で
   const [sx,sy]=PT(uu),g2=x.createRadialGradient(sx,sy,0,sx,sy,12*dpr);g2.addColorStop(0,'rgba(255,246,230,.85)');g2.addColorStop(1,'rgba(255,246,230,0)');x.fillStyle=g2;x.fillRect(sx-12*dpr,sy-12*dpr,24*dpr,24*dpr);
   x.fillStyle='#fff6e6';x.beginPath();x.arc(sx,sy,2.2*dpr,0,6.283);x.fill();
