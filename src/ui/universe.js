@@ -187,10 +187,11 @@ function showBeyondEnd(){if(endOpen)return;endOpen=true;S.flags.beyondSeen=1;sav
 const uvEl=document.createElement('div');uvEl.id='uniView';uvEl.setAttribute('aria-hidden','true');uvEl.innerHTML='<canvas></canvas><div class="uvTx"><div class="a"></div><div class="n"></div><div class="s"></div><div class="u"></div></div>';frameEl.appendChild(uvEl);
 const uvCv=uvEl.querySelector('canvas'),uvX=uvCv.getContext('2d');let uvRun=false,uvT0=0,uvLast=0,uvTxt='';
 // 指でなぞると宇宙が回る（離すと惰性でゆっくり止まり、ふだんの回転に戻る）。ちょんと触れたところには光の波紋（2026-11-26）。窓のタップの生産は今までどおり
-let uvRot=0,uvVel=0,uvDrag=null;const uvRip=[];
+// uvTilt：見下ろす角度（上下になぞると変わる、2026-12-08）
+let uvRot=0,uvVel=0,uvDrag=null,uvTilt=0.583,uvTv=0;const uvRip=[];
 frameEl.addEventListener('pointerdown',e=>{if(!document.getElementById('app').classList.contains('uvOn')||SHOWER)return;   // 流星群の間はなぞると流れ星を捕まえるので回さない
-  uvDrag={x0:e.clientX,y0:e.clientY,lx:e.clientX,lt:performance.now(),mv:0};uvVel=0;});
-addEventListener('pointermove',e=>{if(!uvDrag)return;const dx=e.clientX-uvDrag.lx,now=performance.now(),k=2.4/Math.max(200,FR.w);uvRot+=dx*k;uvVel=dx*k/Math.max(16,now-uvDrag.lt)*33;uvDrag.lx=e.clientX;uvDrag.lt=now;uvDrag.mv=Math.max(uvDrag.mv,Math.hypot(e.clientX-uvDrag.x0,e.clientY-uvDrag.y0));});
+  uvDrag={x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,lt:performance.now(),mv:0};uvVel=0;uvTv=0;});
+addEventListener('pointermove',e=>{if(!uvDrag)return;const dx=e.clientX-uvDrag.lx,dy=e.clientY-uvDrag.ly,now=performance.now(),k=2.4/Math.max(200,FR.w),kt=1.6/Math.max(200,FR.h),dt=Math.max(16,now-uvDrag.lt);uvRot+=dx*k;uvVel=dx*k/dt*33;uvTilt=Math.max(0.12,Math.min(1.45,uvTilt+dy*kt));uvTv=dy*kt/dt*33;uvDrag.lx=e.clientX;uvDrag.ly=e.clientY;uvDrag.lt=now;uvDrag.mv=Math.max(uvDrag.mv,Math.hypot(e.clientX-uvDrag.x0,e.clientY-uvDrag.y0));});
 addEventListener('pointerup',e=>{if(!uvDrag)return;if(uvDrag.mv<8)uvRip.push({x:e.clientX-FR.x,y:e.clientY-FR.y,t0:performance.now()});uvDrag=null;});
 addEventListener('pointercancel',()=>{uvDrag=null;});
 const UV=(()=>{let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -211,10 +212,10 @@ function paintUniView(){const on=uniViewOn();document.getElementById('app').clas
 function uvFrame(now){if(!document.getElementById('app').classList.contains('uvOn')||document.hidden){uvRun=false;return;}requestAnimationFrame(uvFrame);
   if(now-uvLast<(fxLow?1000:33))return;uvLast=now;   // 30コマ/秒（動きを減らす設定では止めて1秒に1回）
   const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(FR.w*dpr),H=Math.round(FR.h*dpr);if(!W||!H)return;if(uvCv.width!==W||uvCv.height!==H){uvCv.width=W;uvCv.height=H;}
-  if(!uvDrag){uvRot+=uvVel;uvVel*=0.93;}
+  if(!uvDrag){uvRot+=uvVel;uvVel*=0.93;uvTilt=Math.max(0.12,Math.min(1.45,uvTilt+uvTv));uvTv*=0.88;}
   const fd=uvFold(),FC=fd.c;   // 宇宙を畳む：星・星雲・渦・航路が中心の一点へ吸いこまれ、新しい宇宙でまた広がる（2026-11-27）
   if(fd.on)uvRot+=0.02+0.25*FC*(1-FC);
-  const x=uvX,t=fxLow?0:(now-uvT0)/1000,cx=W/2,cy=H*0.46,R=Math.min(W*0.44,H*0.4)*(FR.w>=600?1.25:1)*(1-0.985*FC),E=0.55,CT=Math.cos(0.583),SN=Math.sin(0.583),rot=t*0.035+uvRot;x.globalAlpha=1;
+  const x=uvX,t=fxLow?0:(now-uvT0)/1000,cx=W/2,cy=H*0.46,R=Math.min(W*0.44,H*0.4)*(FR.w>=600?1.25:1)*(1-0.985*FC),E=Math.sin(uvTilt),CT=Math.cos(uvTilt),SN=Math.sin(uvTilt),rot=t*0.035+uvRot;x.globalAlpha=1;
   const P3=(px,py,pz)=>{const ca=Math.cos(rot),sa=Math.sin(rot),X=px*ca-pz*sa,Z=px*sa+pz*ca,sy=py*CT+Z*SN,dz=Z*CT-py*SN,f=3/(3+dz);return [cx+X*R*f,cy+sy*R*f,f,dz];};
   x.globalCompositeOperation='source-over';x.fillStyle='#04050C';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.globalAlpha=Math.pow(1-FC,1.6);
   for(const n of UV.NB){const q=P3(n.x,n.y,n.z);if(q[2]<=0)continue;const rr=n.s*R*q[2]*1.3,g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);g.addColorStop(0,'rgba('+n.c+',.24)');g.addColorStop(0.5,'rgba('+n.c+',.08)');g.addColorStop(1,'rgba('+n.c+',0)');x.fillStyle=g;x.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2);}
