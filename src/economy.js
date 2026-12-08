@@ -212,7 +212,7 @@ function forkTick(dt){if(!S.voy||S.chal)return;if(S.fork){S.fork.life-=dt;if(S.f
 function chooseFork(id){if(!S.voy||!S.route||!S.route.opts.includes(id))return false;S.route.pick=id;S.fork=null;S.st.forks=(S.st.forks||0)+1;return true;}   // 次の宙域へ向かう星系を選ぶ（境目に来たときに効く）
 function tGain(){return S.voy?Math.floor(Math.sqrt(S.vdist/1e4)*(1+ROUTE_WRECK*((S.route&&S.route.wreck)||0))*ukf('trail',1)*(S.beyond&&S.beyond.th?2:1)):0;}   // 熱力学を超えると航跡 ×2（2026-11-26、法則のデメリットをなくした）
 function psStart(prev){const l=tg('ps');return l?11+Math.floor(Math.max(0,prev-11)*0.2*l):0;}   // 先回り：前の航海の9の数の 20%×段 から
-function redraw(){const g=tGain();if(g<1)return 0;S.lastRun={k:'voy',far:S.vdist,g,at:Date.now(),path:S.route?S.route.path.slice():[],found:S.found};S.st.redraws++;S.T+=g;S.tTotal+=g;const prevSt=S.maxStage;resetRun();S.vdist=0;S.vL=0;routeInit();phReset(true);S.stage=S.maxStage=psStart(prevSt);logLine(VOY_LINES.redraw,-1,true);FXQ.redraw=g;return g;}
+function redraw(){const g=tGain();if(g<1)return 0;const emE=prodRate()*emSec(tg('em'));S.lastRun={k:'voy',far:S.vdist,g,at:Date.now(),path:S.route?S.route.path.slice():[],found:S.found};S.st.redraws++;S.T+=g;S.tTotal+=g;const prevSt=S.maxStage;resetRun();S.vdist=0;S.vL=0;routeInit();phReset(true);S.stage=S.maxStage=psStart(prevSt);if(emE>0&&isFinite(emE))S.E+=emE;logLine(VOY_LINES.redraw,-1,true);FXQ.redraw=g;return g;}
 /* ④ 新しい宇宙（法則） */
 function edgeLy(){return DEST[DEST.length-1].ly*(S.beyond&&S.beyond.ex?0.5:1);}   // 宇宙の膨張を超えると宇宙の果てが半分の距離に（2026-11-26）
 function canFold(){return S.voy&&S.found>=DEST.length&&S.ubest>=edgeLy();}   // この宇宙で宇宙の果てに着いたら
@@ -236,7 +236,7 @@ function goBeyond(eq){if(!canBeyond(eq))return false;S.U-=BEYOND[eq].cost;S.beyo
 function unbuyLaw(id){const a=LAWS.find(x=>x.id===id),l=law(id);if(!a||l<1)return false;S.law[id]=l-1;S.U+=a.cost(l-1);return true;}   // 畳んだときの小窓でだけ（戻す）
 function buyLaw(id){const n=lawNext(id);if(!n||S.U<n.cost)return false;S.U-=n.cost;S.law[id]=n.l+1;return true;}
 function autoRedrawReady(){return S.uni>0&&S.autoRedraw!==false&&S.voy&&redrawReady();}   // 引き直しの自動は④に着いたら最初から（2026-11-24、法則「引き直しの記憶」はやめた）
-function trailNext(id){const a=TRAIL.find(x=>x.id===id),l=tg(id);return a.max&&l>=a.max?null:{l,cost:a.cost(l),text:a.text(l+1)};}
+function trailNext(id){const a=TRAIL.find(x=>x.id===id),l=tg(id);return !trailOpen(a)||(a.max&&l>=a.max)?null:{l,cost:a.cost(l),text:a.text(l+1)};}
 function trailAutoSpend(){let b=true;while(b){b=false;const c=TRAIL.map(a=>[a.id,trailNext(a.id)]).filter(x=>x[1]&&x[1].cost<=S.T).sort((x,y)=>x[1].cost*(x[0]==='va'?0.5:1)-y[1].cost*(y[0]==='va'?0.5:1));if(c.length){buyTrail(c[0][0]);b=true;}}}   // 自動の引き直しのとき、航跡の強化を安い順に（航跡の加速を少し優先、2026-11-19）
 function trailAffordable(){return TRAIL.some(a=>{const n=trailNext(a.id);return n&&S.T>=n.cost;});}
 function buyTrail(id){const n=trailNext(id);if(!n||S.T<n.cost)return false;S.T-=n.cost;S.tg[id]=n.l+1;return true;}

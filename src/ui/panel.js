@@ -231,7 +231,7 @@ function wakeScene(W,H,yt,yb){const r=S.lastRun&&S.lastRun.k==='voy'?S.lastRun:n
   if(wakeFX){for(let k=0;k<18;k++){const a=Math.random()*6.283,dd=30+Math.random()*50;v+='<circle cx="'+f2(ex)+'" cy="'+f2(ey)+'" r="1.2" fill="#fff4e6" opacity="0"><animate attributeName="cx" to="'+f2(ex+Math.cos(a)*dd)+'" dur="1.2s" fill="freeze" calcMode="spline" keySplines=".1 .8 .3 1"/><animate attributeName="cy" to="'+f2(ey+Math.sin(a)*dd)+'" dur="1.2s" fill="freeze" calcMode="spline" keySplines=".1 .8 .3 1"/><animate attributeName="opacity" values="0;1;0" dur="1.2s" fill="freeze"/></circle>';}wakeFX=null;}
   return v+'</svg>';}
 function renderWakeOv(){const ov=document.getElementById('wakeOv'),b=document.getElementById('wakeBody');
-  let rows='';TRAIL.forEach(a=>{const l=tg(a.id),n2=trailNext(a.id),pips=a.max?Array.from({length:a.max},(_,k)=>k<l?'●':'○').join(''):l+' 段';
+  let rows='';TRAIL.filter(trailOpen).forEach(a=>{const l=tg(a.id),n2=trailNext(a.id),pips=a.max?Array.from({length:a.max},(_,k)=>k<l?'●':'○').join(''):l+' 段';
     rows+='<div class="dv"><div class="dvRow"><div style="flex:1;min-width:0"><div class="dvName">'+a.name+'　<span class="num" style="font-size:11px;letter-spacing:.1em;color:var(--ink-dim)">'+pips+'</span></div>'+
     '<div class="dvTrait">'+(n2?'次：'+n2.text:a.text(l))+'</div></div>'+(n2?'<button class="buy" data-t="'+a.id+'"'+(S.T<n2.cost?' disabled':'')+'>航跡 '+fmt(n2.cost)+'</button>':'')+'</div></div>';});
   b.innerHTML='<div class="gTop"><div class="gLab">WAKE</div><div class="gL"><span>航跡</span><b>'+fmt(S.T)+'</b></div><div class="gRes">'+(glowResult()||'航跡で、次の航海を強くできる。')+'</div></div>'+
@@ -343,7 +343,7 @@ function renderVoy(){let h='';const part='voy';   // WAKE タブは 2026-11-19 �
     '<div class="row"><span>引き直すと得る航跡</span><span class="big">'+fmt(tgn)+'</span></div>'+
     '<div class="row" style="padding:2px 0"><span class="note" style="margin:0">この航海で進んだ距離</span><span class="num">'+lyText(S.vdist)+' 光年</span></div>'+
     '<div class="row" style="padding:2px 0"><span class="note" style="margin:0">次の目的地</span><span class="num">'+(n?n.name+'（'+lyText(n.ly)+' 光年）':'宇宙の果ての先')+'</span></div>'+
-    '<div class="note" style="margin:6px 0 0">航跡の強化　'+TRAIL.map(a=>a.name+' '+tg(a.id)).join('　·　')+'</div>'+
+    '<div class="note" style="margin:6px 0 0">航跡の強化　'+TRAIL.filter(trailOpen).map(a=>a.name+' '+tg(a.id)).join('　·　')+'</div>'+
     '<div class="vGuide"><span>引き直すと</span><b>故郷から航海をやり直す</b><span>なくなる</span><b>距離・エネルギー・装置・歪み・スキル</b><span>残る</span><b>航跡・見つけた色と装置・記憶</b><span>強化</span><b>引き直すときに航跡で買う</b><span>記憶</span><b>距離が2倍になるたび +'+fmt(lPer())+'</b></div>'+
     (S.uni>0?'<div class="row"><span class="note" style="margin:0">航跡がたまったら自動で引き直す</span><button class="auto" id="aRedraw"'+(S.autoRedraw!==false?' data-on':'')+'>'+(S.autoRedraw!==false?'自動':'手動')+'</button></div>':'')+
     '<button class="act" id="vrGo"'+(tgn<1?' disabled':'')+'>航路を引き直す</button>';}
